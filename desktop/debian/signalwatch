@@ -1,0 +1,3 @@
+#!/bin/sh
+# Launch the bundled Electron app from its system installation location.
+exec /usr/lib/signalwatch/signalwatch-desktop "$@"

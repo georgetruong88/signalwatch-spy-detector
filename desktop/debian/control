@@ -1,0 +1,8 @@
+Package: signalwatch
+Version: 1.0.0
+Section: utils
+Priority: optional
+Architecture: amd64
+Maintainer: SignalWatch <support@signalwatch.local>
+Description: Local-only SignalWatch privacy review application
+ A desktop privacy review companion for devices you own or administer.

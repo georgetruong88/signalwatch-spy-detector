@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=SignalWatch
+Comment=Local privacy review companion
+Exec=signalwatch
+Terminal=false
+Type=Application
+Categories=Utility;Security;
