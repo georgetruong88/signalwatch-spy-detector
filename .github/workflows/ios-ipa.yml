@@ -1,0 +1,57 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - src/**
+      - modules/**
+      - assets/**
+      - app.json
+      - package.json
+      - package-lock.json
+      - .github/workflows/ios-ipa.yml
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install JS dependencies
+        run: npm ci
+
+      - name: Generate native iOS project (Expo prebuild + pod install)
+        run: npx expo prebuild --platform ios
+        env:
+          CI: "1"
+
+      - name: Build (unsigned)
+        working-directory: ios
+        run: |
+          xcodebuild -workspace SignalWatch.xcworkspace \
+            -scheme SignalWatch \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+
+      - name: Package IPA
+        working-directory: ios
+        run: |
+          mkdir -p Payload
+          cp -R DerivedData/Build/Products/Release-iphoneos/SignalWatch.app Payload/
+          zip -qry SignalWatch-unsigned.ipa Payload
+          ls -la SignalWatch-unsigned.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SignalWatch-ipa
+          path: ios/SignalWatch-unsigned.ipa
